@@ -89,3 +89,75 @@ def test_ingest_cli_disposes_engine_on_error(sample_data):
             ingest_main()
 
     mock_engine.dispose.assert_called_once()
+def test_data_profiler_cli(sample_data, tmp_path, capsys):
+    from src import data_profiler
+
+    report_dir = tmp_path / "reports"
+
+    with patch(
+        "src.data_profiler.load_raw_data",
+        return_value=sample_data,
+    ), patch(
+        "src.data_profiler.REPORT_DIR",
+        report_dir,
+    ):
+        data_profiler.main()
+
+    expected_files = [
+        "column_profile.csv",
+        "category_profile.csv",
+        "financial_profile.csv",
+        "outlier_profile.csv",
+    ]
+
+    for file_name in expected_files:
+        assert (report_dir / file_name).is_file()
+
+    output = capsys.readouterr().out
+
+    assert "Dataset Summary" in output
+    assert "Records: 3" in output
+    assert "Financial Outlier Summary" in output
+
+
+def test_data_cleaner_cli(sample_data, tmp_path, capsys):
+    import pandas as pd
+    from src import data_cleaner
+
+    output_path = (
+        tmp_path
+        / "processed"
+        / "credit_card_cleaned.csv"
+    )
+
+    report_dir = tmp_path / "reports"
+
+    with patch(
+        "src.data_cleaner.load_raw_data",
+        return_value=sample_data,
+    ), patch(
+        "src.data_cleaner.OUTPUT_PATH",
+        output_path,
+    ), patch(
+        "src.data_cleaner.REPORT_DIR",
+        report_dir,
+    ):
+        data_cleaner.main()
+
+    assert output_path.is_file()
+
+    summary_path = report_dir / "cleaning_summary.csv"
+
+    assert summary_path.is_file()
+
+    cleaned = pd.read_csv(output_path)
+
+    assert cleaned.shape == (3, 31)
+
+    summary = pd.read_csv(summary_path)
+
+    assert len(summary) == 8
+
+    output = capsys.readouterr().out
+
+    assert "Data cleaning completed successfully" in output

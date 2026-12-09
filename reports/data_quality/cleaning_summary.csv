@@ -1,0 +1,9 @@
+metric,before,after
+Total records,30000,30000
+Total columns,25,31
+Missing values,0,0
+Duplicate IDs,0,0
+Unlabelled education categories,345,0
+Unlabelled marriage categories,54,0
+Negative billing entries,3932,3932
+Defaulted accounts,6636,6636
