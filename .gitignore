@@ -241,3 +241,6 @@ models/*
 
 # Power BI temporary files
 *.pbix.tmp
+
+# Allow environment configuration template
+!.env.example
